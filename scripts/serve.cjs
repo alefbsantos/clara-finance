@@ -40,7 +40,12 @@ if (
       require.resolve("next/dist/bin/next"),
       mode,
       "--hostname",
-      lan ? "0.0.0.0" : "127.0.0.1",
+      // Hospedado (login ativo): BIND_HOST pode abrir a escuta, ex.: 0.0.0.0.
+      process.env.APP_PASSWORD && process.env.BIND_HOST
+        ? process.env.BIND_HOST
+        : lan
+          ? "0.0.0.0"
+          : "127.0.0.1",
       ...args,
     ],
     { stdio: "inherit" },

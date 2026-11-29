@@ -1,3 +1,6 @@
+const fs = require("node:fs");
+// Em servidores de deploy (sem .git ou sem git instalado) não há hooks a instalar.
+if (!fs.existsSync(".git") || process.env.CI) process.exit(0);
 const { execFileSync } = require("node:child_process");
 try {
   const current = execFileSync("git", ["config", "--get", "core.hooksPath"], {
@@ -11,6 +14,7 @@ try {
     process.exit(1);
   }
 } catch (error) {
+  if (error.code === "ENOENT") process.exit(0);
   if (error.status !== 1) throw error;
 }
 require("node:fs").chmodSync(".githooks/pre-commit", 0o755);

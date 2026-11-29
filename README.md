@@ -136,6 +136,18 @@ A chave publicável fica visível no navegador e nas URLs das imagens. Nunca col
 
 Se ativar **Allowed domains only** no dashboard, cadastre os hosts usados para abrir o app, como `localhost` e `127.0.0.1`, sem protocolo, porta ou caminho. Para acesso pela rede, inclua também o host usado nesse acesso. Uma resposta `401` pode indicar chave incorreta ou host não permitido; `404` pode indicar logo indisponível. Consulte a [documentação de chaves e restrições](https://www.logo.dev/docs/platform/api-keys) e as [condições de atribuição do plano](https://www.logo.dev/docs/platform/attribution).
 
+## Hospedar com login (ex.: Hostinger)
+
+Para usar pela internet, defina no servidor:
+
+```dotenv
+APP_PASSWORD=sua_senha_forte
+SESSION_SECRET=texto_aleatorio_com_32_ou_mais_caracteres
+DATABASE_PATH=/caminho/fora/da/pasta/do/site/finances.sqlite
+```
+
+Com `APP_PASSWORD` definido, todas as páginas e rotas da API exigem login (tela `/login`), e o acesso deixa de ficar restrito ao computador local. A sessão dura 30 dias, em cookie `HttpOnly` assinado; são permitidas 5 tentativas erradas a cada 15 minutos por IP. O webhook da Pluggy continua liberado e validado pelo próprio segredo. Guarde o banco fora da pasta do site, porque o deploy substitui essa pasta. Use sempre HTTPS.
+
 ## O que funciona
 
 - Dashboard com resultado mensal previsto, entradas, saídas, contas pendentes, fluxo acumulado, investimentos e metas.

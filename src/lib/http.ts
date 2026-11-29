@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 import type { Mode } from "./types";
+import {
+  isAuthEnabled,
+  sessionFromCookieHeader,
+  verifySessionToken,
+} from "./auth";
 export class AppError extends Error {
   constructor(
     message: string,
@@ -31,13 +36,20 @@ export function isAllowedRequestHost(hostname: string): boolean {
 }
 
 export function modeOf(request: NextRequest): Mode {
-  const host = request.headers.get("host") || request.nextUrl.host;
-  const hostname = new URL(`http://${host}`).hostname;
-  if (!isAllowedRequestHost(hostname))
-    throw new AppError(
-      "Este aplicativo aceita apenas acesso na rede local.",
-      403,
-    );
+  if (isAuthEnabled()) {
+    // Modo hospedado: qualquer host, mas só com sessão válida (o proxy também
+    // verifica; aqui é a segunda barreira).
+    const token = sessionFromCookieHeader(request.headers.get("cookie"));
+    if (!verifySessionToken(token)) throw new AppError("Faça login.", 401);
+  } else {
+    const host = request.headers.get("host") || request.nextUrl.host;
+    const hostname = new URL(`http://${host}`).hostname;
+    if (!isAllowedRequestHost(hostname))
+      throw new AppError(
+        "Este aplicativo aceita apenas acesso na rede local.",
+        403,
+      );
+  }
   const mode = request.nextUrl.searchParams.get("mode") || "personal";
   if (mode !== "personal" && mode !== "demo")
     throw new AppError("Modo inválido.");
